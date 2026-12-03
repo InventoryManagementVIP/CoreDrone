@@ -1,0 +1,20 @@
+# Windows without a WSL distro: Docker Desktop's own VM has WSLg, so Gazebo/RViz windows work from
+# PowerShell or Git Bash too. Opt in with INV_WSLG_DESKTOP=1 (justfile); needs Docker Desktop's
+# WSL 2 engine. Layered after compose.gui.yaml: same targets, these sources win.
+services:
+  dev:
+    environment:
+      DISPLAY: ":0"
+      WAYLAND_DISPLAY: wayland-0
+      XDG_RUNTIME_DIR: /mnt/wslg/runtime-dir
+      PULSE_SERVER: /mnt/wslg/PulseServer
+      LD_LIBRARY_PATH: /usr/lib/wsl/lib
+      # llvmpipe (CPU) by default. INV_GALLIUM_DRIVER=d3d12 uses the GPU through /dev/dxg; it renders,
+      # but the Gazebo GUI was unresponsive with it on an Intel Iris Xe laptop.
+      GALLIUM_DRIVER: ${INV_GALLIUM_DRIVER:-llvmpipe}
+    volumes:
+      - /run/desktop/mnt/host/wslg/.X11-unix:/tmp/.X11-unix
+      - /run/desktop/mnt/host/wslg:/mnt/wslg
+      - /usr/lib/wsl:/usr/lib/wsl:ro
+    devices:
+      - /dev/dxg

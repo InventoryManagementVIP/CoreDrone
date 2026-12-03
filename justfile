@@ -2,7 +2,7 @@
 #
 # On the host, recipes run inside the dev container (docker compose exec), so the only things
 # you need installed are Docker and just. Inside the container (`just shell`) the same recipes
-# run directly. Windows: run just from a WSL2 Ubuntu shell (docs/onboarding/windows-wsl2.md).
+# run directly. Windows: see docs/onboarding/windows-wsl2.md.
 
 set shell := ["bash", "-euo", "pipefail", "-c"]
 set export := true
@@ -13,11 +13,14 @@ MSYS_NO_PATHCONV := "1"
 in_container := env("INV_IN_CONTAINER", "0")
 
 # Linux and WSLg hosts get Gazebo/RViz windows; macOS is always headless (use Foxglove).
-has_display := if os() == "macos" { "false" } else if env("DISPLAY", "") != "" { "true" } else if env("WAYLAND_DISPLAY", "") != "" { "true" } else { "false" }
+# Windows without a WSL distro (PowerShell/Git Bash + Docker Desktop): set INV_WSLG_DESKTOP=1.
+wslg_desktop := if os() == "windows" { env("INV_WSLG_DESKTOP", "0") } else { "0" }
+has_display := if os() == "macos" { "false" } else if wslg_desktop == "1" { "true" } else if env("DISPLAY", "") != "" { "true" } else if env("WAYLAND_DISPLAY", "") != "" { "true" } else { "false" }
 gui_files := if has_display == "true" { " -f docker/compose.gui.yaml" } else { "" }
 wslg_file := if path_exists("/mnt/wslg") == "true" { " -f docker/compose.wslg.yaml" } else { "" }
 dri_file := if path_exists("/dev/dri") == "true" { " -f docker/compose.dri.yaml" } else { "" }
-compose := "docker compose -f docker/compose.yaml" + gui_files + wslg_file + dri_file
+wslg_desktop_file := if wslg_desktop == "1" { " -f docker/compose.wslg-desktop.yaml" } else { "" }
+compose := "docker compose -f docker/compose.yaml" + gui_files + wslg_file + dri_file + wslg_desktop_file
 headless := if has_display == "true" { "false" } else { "true" }
 
 # List recipes

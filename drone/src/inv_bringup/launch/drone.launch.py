@@ -93,7 +93,11 @@ def _launch(context, *args, **kwargs):
         launch_file = root / platform / "launch" / f"{platform}_platform.launch.py"
         platform_args = {"world": warehouse}
         if sim:
-            platform_args.update(sensors=arg("sensors"), headless=arg("headless"), speedup=arg("speedup"))
+            # run_dir is set explicitly: the included file would otherwise inherit our run_dir ("" by
+            # default) and SITL/MAVProxy would write eeprom.bin, logs and tlogs into the working directory.
+            platform_args.update(
+                sensors=arg("sensors"), headless=arg("headless"), speedup=arg("speedup"), run_dir=str(run_dir / "sitl")
+            )
         actions.append(
             IncludeLaunchDescription(
                 PythonLaunchDescriptionSource(str(launch_file)), launch_arguments=platform_args.items()

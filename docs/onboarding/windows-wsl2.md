@@ -34,3 +34,17 @@ just sim          # Gazebo opens as a WSLg window
   then `just sim` so the container picks up the display.
 - Git Bash on Windows also works for `just` (the justfile sets `MSYS_NO_PATHCONV`), but WSL2 is
   the supported path.
+- Closing the Gazebo window ends the whole sim run (the launch shuts down when Gazebo exits).
+
+## Without a WSL distro (Docker Desktop only)
+
+From PowerShell or Git Bash, `just sim` is headless (Foxglove only) unless you opt in to Docker
+Desktop's own WSLg display (needs its WSL 2 engine):
+
+```bash
+export INV_WSLG_DESKTOP=1   # PowerShell: $env:INV_WSLG_DESKTOP = "1"
+just down && just sim       # recreate the container with docker/compose.wslg-desktop.yaml
+```
+
+Rendering is on the CPU (llvmpipe). `INV_GALLIUM_DRIVER=d3d12` uses the GPU through WSL instead;
+OpenGL works with it, but on an Intel Iris Xe laptop the Gazebo window stopped responding.

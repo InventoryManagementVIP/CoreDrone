@@ -24,7 +24,14 @@ from pathlib import Path
 
 from ament_index_python.packages import get_package_share_directory
 from launch import LaunchDescription
-from launch.actions import DeclareLaunchArgument, ExecuteProcess, LogInfo, OpaqueFunction, SetEnvironmentVariable
+from launch.actions import (
+    DeclareLaunchArgument,
+    ExecuteProcess,
+    LogInfo,
+    OpaqueFunction,
+    SetEnvironmentVariable,
+    Shutdown,
+)
 from launch.substitutions import LaunchConfiguration
 from launch_ros.actions import Node
 
@@ -138,7 +145,8 @@ def _launch(context, *args, **kwargs):
     return [
         LogInfo(msg=f"sim: world {world_dir} (sensors={info['sensor_set']}, headless={headless})"),
         SetEnvironmentVariable("GZ_SIM_RESOURCE_PATH", gz_resource_path),
-        ExecuteProcess(cmd=gz_cmd, name="gazebo", output="screen"),
+        # Without Gazebo there is no physics: SITL would hang mid-flight, so stop the whole launch.
+        ExecuteProcess(cmd=gz_cmd, name="gazebo", output="screen", on_exit=Shutdown(reason="Gazebo exited")),
         Node(
             package="ros_gz_bridge",
             executable="parameter_bridge",
