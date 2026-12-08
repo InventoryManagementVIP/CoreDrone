@@ -8,6 +8,8 @@ ArduPilot Copter on a Pixhawk 6C · NVIDIA Jetson Orin Nano companion · OAK-D L
 Isaac ROS VSLAM (or simulated ground truth) · Gazebo Harmonic + ArduPilot SITL for everything that
 can be tested before the hardware arrives.
 
+**New here? Start with the [handoff](docs/handoff.md)**: what works, what's broken, what to do next.
+
 ## Quickstart
 
 You need Docker and [just](https://just.systems). Everything else runs in the `dev` container.
