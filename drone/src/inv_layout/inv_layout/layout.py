@@ -275,6 +275,9 @@ def body_pose_for_camera(camera: Pose, camera_offset_xyz: Vec3) -> Pose:
 def _geometry(defaults: dict[str, Any], override: dict[str, Any] | None) -> RackGeometry:
     merged = dict(defaults)
     merged.update(override or {})
+    decks = [float(h) for h in merged["level_heights_m"]]
+    if decks != sorted(set(decks)) or decks[0] < 0 or decks[-1] >= float(merged["height_m"]):
+        raise ValueError(f"level_heights_m {decks} must ascend from >= 0 and stay below height_m")
     return RackGeometry(
         bays=int(merged["bays"]),
         bay_width_m=float(merged["bay_width_m"]),
@@ -316,6 +319,12 @@ def build_layout(data: dict[str, Any]) -> Layout:
     aisles: list[Aisle] = []
     slots: list[Slot] = []
     seen_codes: set[str] = set()
+    for kind, ids in (
+        ("aisle", [a["id"] for a in data["aisles"]]),
+        ("rack", [r["id"] for a in data["aisles"] for r in a["racks"]]),
+    ):
+        if len(set(ids)) != len(ids):
+            raise ValueError(f"duplicate {kind} id in {ids}")
     for aisle_data in data["aisles"]:
         start = (float(aisle_data["start"]["x"]), float(aisle_data["start"]["y"]))
         end = (float(aisle_data["end"]["x"]), float(aisle_data["end"]["y"]))

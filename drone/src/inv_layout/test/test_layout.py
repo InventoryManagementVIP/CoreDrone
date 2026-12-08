@@ -134,6 +134,25 @@ def test_duplicate_slot_codes_rejected(small_dict):
         parse_layout(bad)
 
 
+@pytest.mark.parametrize("decks", [[10.0, 0.4], [0.4, 0.4], [-0.1, 1.0], [0.4, 3.0]])
+def test_bad_deck_heights_rejected(small_dict, decks):
+    bad = copy.deepcopy(small_dict)
+    bad["rack_defaults"]["level_heights_m"] = decks  # rack height_m is 3.0
+    with pytest.raises(LayoutError, match="level_heights_m"):
+        parse_layout(bad)
+
+
+def test_duplicate_rack_and_aisle_ids_rejected(small_dict):
+    bad = copy.deepcopy(small_dict)
+    bad["aisles"][1]["racks"][0]["id"] = "A1-R"
+    with pytest.raises(LayoutError, match="duplicate rack id"):
+        parse_layout(bad)
+    bad = copy.deepcopy(small_dict)
+    bad["aisles"][1]["id"] = "A1"
+    with pytest.raises(LayoutError, match="duplicate aisle id"):
+        parse_layout(bad)
+
+
 def test_two_racks_on_one_side_rejected(small_dict):
     bad = copy.deepcopy(small_dict)
     bad["aisles"][0]["racks"][1]["side"] = "right"
